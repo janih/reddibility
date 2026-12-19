@@ -24,6 +24,7 @@ html.gr-reddit * {
   --color-neutral-content-strong: var(--gr-text) !important;
   --color-neutral-content-weak: color-mix(in srgb, var(--gr-text), var(--gr-bg) 35%) !important;
   /* borders */
+  --color-neutral-border-weak: color-mix(in srgb, var(--gr-text) 10%, var(--gr-bg)) !important;
   --color-neutral-border: color-mix(in srgb, var(--gr-text) 20%, var(--gr-bg)) !important;
   --color-neutral-border-medium: color-mix(in srgb, var(--gr-text) 30%, var(--gr-bg)) !important;
   --color-neutral-border-strong: color-mix(in srgb, var(--gr-text) 40%, var(--gr-bg)) !important;
@@ -34,6 +35,28 @@ html.gr-reddit * {
   --color-action-primary-background: var(--gr-link) !important;
   --color-action-primary-background-hover: color-mix(in srgb, var(--gr-link), #ffffff 15%) !important;
   --color-action-primary-content: var(--gr-bg) !important;
+}
+
+/* --- Post divider (the line between feed posts) ---
+   Verified in the reddit/frontpage/ and reddit/subreddit/ captures: the
+   horizontal line between posts is a light-DOM <hr> placed right after
+   each post's <article> wrapper in the feed (a direct <shreddit-feed>
+   child, or inside a <faceplate-batch> there) —
+   `<hr class="border-0 border-b-sm border-solid border-b-neutral-border-weak">`
+   — colored by Reddit's `--color-neutral-border-weak` token (post pages
+   use `hr.border-neutral-border-weak` for the right-rail dividers). That
+   token used to be left at Reddit's own value, which is a translucent
+   white in dark mode (#FFFFFF19) / black in light mode (#00000019) rather
+   than anything derived from the background token — so with Reddit in dark
+   mode under a light Reddibility theme it painted a white @ 10% line on
+   the white `--gr-bg`: invisible. The token is now theme-derived like the
+   other border tokens (so card outlines, thumbnail borders and other
+   `-weak` consumers follow the theme at Reddit's intended faintness), and
+   this rule darkens just the <hr> separators a step further so they read
+   as actual lines on light backgrounds. The [class*=] substring match
+   covers every border-side variant of the utility (border-b-, border-t-, …). */
+html.gr-reddit hr[class*="neutral-border-weak"] {
+  border-color: color-mix(in srgb, var(--gr-text) 25%, var(--gr-bg)) !important;
 }
 
 /* --- Vote button group / comment action bar / post share button ---

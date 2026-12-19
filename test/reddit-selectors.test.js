@@ -86,6 +86,17 @@ describeWithCaptures("reddit/frontpage/ capture selectors", () => {
     expect(doc.querySelectorAll("#right-sidebar-container").length).toBeGreaterThan(0);
     expect(doc.querySelectorAll("#left-sidebar-container").length).toBeGreaterThan(0);
   });
+
+  it("contains the between-posts divider <hr> that content/reddit.css colors", () => {
+    // The horizontal line between feed posts is a light-DOM <hr> right
+    // after each post's <article> wrapper, colored by Reddit's translucent
+    // --color-neutral-border-weak token. content/reddit.css darkens it via
+    // `hr[class*="neutral-border-weak"]` (the substring also catches the
+    // border-b- utility variant the feed uses).
+    const dividers = [...doc.querySelectorAll('hr[class*="neutral-border-weak"]')];
+    expect(dividers.length).toBeGreaterThan(0);
+    expect(dividers.some((hr) => hr.previousElementSibling?.tagName === "ARTICLE")).toBe(true);
+  });
 });
 
 describeWithCaptures("reddit/subreddit/ capture selectors", () => {
@@ -128,6 +139,15 @@ describeWithCaptures("reddit/subreddit/ capture selectors", () => {
     icons.forEach((icon) => {
       expect(icon.matches('span[avatar]:not([id^="subreddit-icon-img"])')).toBe(false);
     });
+  });
+
+  it("contains the between-posts divider <hr> that content/reddit.css colors", () => {
+    // Same divider as on the frontpage. Several posts here are streamed in
+    // inside <faceplate-batch>, so it's matched by its sibling relation
+    // rather than as a direct <shreddit-feed> child.
+    const dividers = [...doc.querySelectorAll('hr[class*="neutral-border-weak"]')];
+    expect(dividers.length).toBeGreaterThan(0);
+    expect(dividers.some((hr) => hr.previousElementSibling?.tagName === "ARTICLE")).toBe(true);
   });
 });
 
@@ -208,5 +228,31 @@ describeWithCaptures("reddit/post_with_media/ capture selectors", () => {
       const hasImage = avatar.querySelector("img") || avatar.querySelector("svg");
       expect(hasImage).not.toBeNull();
     });
+  });
+});
+
+// Needs no captures — only the stylesheet.
+describe("divider theming rules in content/reddit.css", () => {
+  let css;
+
+  beforeAll(() => {
+    css = fs.readFileSync(path.join(__dirname, "..", "content", "reddit.css"), "utf-8");
+  });
+
+  it("re-derives the weak border token from the theme", () => {
+    // Reddit defines --color-neutral-border-weak as translucent white
+    // (dark mode) / black (light mode) instead of deriving it from its
+    // background token; left un-overridden, it painted the post divider
+    // white on the white background of light Reddibility themes.
+    expect(css).toMatch(
+      /--color-neutral-border-weak:\s*color-mix\(in srgb, var\(--gr-text\) \d+%, var\(--gr-bg\)\)\s*!important/
+    );
+  });
+
+  it("darkens the divider <hr> with a theme-derived color", () => {
+    const rule = css.match(/html\.gr-reddit hr\[class\*="neutral-border-weak"\]\s*{([^}]*)}/);
+    expect(rule).not.toBeNull();
+    expect(rule[1]).toContain("border-color: color-mix(in srgb, var(--gr-text)");
+    expect(rule[1]).toContain("var(--gr-bg)");
   });
 });
