@@ -572,6 +572,38 @@ would churn every CSS selector and test for no user-visible benefit.
 - Regression-tested in `test/code-blocks.test.js` (fixture with plain,
   nested-`code`, and highlighted `pre`s plus inline `code`/`kbd`/`samp`).
 
+## Post divider invisible on light themes gotcha
+
+- Real-world report: the horizontal line between feed posts was invisible on
+  Light/Sepia. It's a light-DOM `<hr>` (confirmed in the `reddit/frontpage/`
+  and `reddit/subreddit/` captures:
+  `<hr class="border-0 border-b-sm border-solid
+  border-b-neutral-border-weak">`, a sibling right after each post's
+  `<article>` wrapper in the feed) colored by Reddit's
+  `--color-neutral-border-weak` token — the one border token the
+  `html.gr-reddit *` override block in `content/reddit.css` never re-derived.
+- Root cause: Reddit defines that token per color scheme as a fixed
+  translucent white (`#FFFFFF19`, dark) / black (`#00000019`, light) rather
+  than deriving it from its background token (see the capture's
+  `styles-css-*.css`; `theme-dark`/`theme-light` on `<html>` picks the set).
+  With Reddit in dark mode under a light Reddibility theme it painted white
+  @ 10% over the white `--gr-bg`.
+- Fixed in `content/reddit.css`: `--color-neutral-border-weak` is now
+  theme-derived (10% of `--gr-text` into `--gr-bg`), so every `-weak`
+  consumer (card outline, thumbnail borders, right-rail dividers) follows
+  the theme at Reddit's intended faintness; and
+  `html.gr-reddit hr[class*="neutral-border-weak"]` darkens just the
+  separator `<hr>`s to 25%. The `[class*=]` substring match is what covers
+  both the feed's `border-b-neutral-border-weak` utility and the plain
+  `border-neutral-border-weak` one — either exact class alone matches only
+  one variant. Dark themes get a somewhat more visible line than Reddit's
+  native one as a side effect of the theme-derived mix (the 25% is the
+  single knob).
+- Regression-tested in `test/reddit-selectors.test.js`: the divider `<hr>`
+  must still match in the feed captures, and both rules must exist in
+  `reddit.css` (jsdom can't resolve the `var()`/`color-mix()` cascade, so
+  the visual check is manual — confirmed in Firefox on Light and Sepia).
+
 ## Conventions
 
 - Feature toggles are implemented as CSS classes (`gr-active`, `gr-reddit`,

@@ -44,6 +44,8 @@ The settings panel (toolbar popup):
   light/dark scheme instead of always rendering with a black background;
   toggle "Force theme colors on vote/comment/share buttons" off (on by
   default) to keep Reddit's own colors on just those elements instead
+- **Theme-matched post divider** — the line between posts follows your
+  theme instead of turning white-on-white on light themes
 - **Hide avatars** — replaces post/comment author headshots with a blank,
   neutral circle placeholder of the same size (on by default)
 
